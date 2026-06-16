@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PetSignal 宠物异常行为早筛助手</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div id="dailyReminder" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="dailyReminderTitle">
+      <div class="daily-modal">
+        <img src="/pet-hero.svg" alt="" class="modal-pet" />
+        <p class="section-kicker">Daily Check-in</p>
+        <h2 id="dailyReminderTitle">今天也记一下宠物状态</h2>
+        <p>
+          30 秒选择几项，就能帮系统建立你家宠物的日常基线。以后出现异常时，提醒会更准。
+        </p>
+        <div class="modal-actions">
+          <button id="fillNow" type="button">现在填</button>
+          <button id="alreadyFilledToday" type="button" class="ghost">填过了</button>
+          <button id="remindLater" type="button" class="ghost">等会填</button>
+        </div>
+      </div>
+    </div>
+
+    <section id="questionnairePage" class="questionnaire-page hidden" aria-labelledby="questionnaireTitle">
+      <div class="questionnaire-shell">
+        <div class="questionnaire-top">
+          <div>
+            <p class="section-kicker">Today Survey</p>
+            <h1 id="questionnaireTitle">今日宠物情况问卷</h1>
+            <p>全是选择题，按你今天观察到的情况选一遍就行。</p>
+          </div>
+          <button id="closeQuestionnaire" type="button" class="ghost">返回首页</button>
+        </div>
+
+        <form id="recordForm" class="questionnaire-form">
+          <input name="record_date" type="hidden" required />
+          <div class="question-card">
+            <span>1</span>
+            <label>
+              今日进食情况
+              <select name="food">
+                <option value="normal">正常，和平时差不多</option>
+                <option value="less">变少，吃得比平时少</option>
+                <option value="none">明显不吃</option>
+              </select>
+            </label>
+          </div>
+          <div class="question-card">
+            <span>2</span>
+            <label>
+              今日饮水情况
+              <select name="water">
+                <option value="normal">正常</option>
+                <option value="more">明显变多</option>
+                <option value="less">明显变少</option>
+                <option value="unknown">不确定</option>
+              </select>
+            </label>
+          </div>
+          <div class="question-card">
+            <span>3</span>
+            <label>
+              猫砂盆次数
+              <select name="litter_count">
+                <option value="0">0 次</option>
+                <option value="1">1 次</option>
+                <option value="2">2 次</option>
+                <option value="3" selected>3 次</option>
+                <option value="4">4 次</option>
+                <option value="5">5 次</option>
+                <option value="6">6 次及以上</option>
+              </select>
+            </label>
+          </div>
+          <div class="question-card">
+            <span>4</span>
+            <label>
+              尿团大小
+              <select name="urine_size">
+                <option value="normal">正常</option>
+                <option value="small">变小</option>
+                <option value="none">没看到尿团</option>
+                <option value="unknown">不确定</option>
+              </select>
+            </label>
+          </div>
+          <div class="question-card">
+            <span>5</span>
+            <label>
+              精神状态
+              <select name="energy">
+                <option value="normal">正常</option>
+                <option value="low">安静很多</option>
+                <option value="hiding">躲藏</option>
+                <option value="irritable">异常烦躁</option>
+              </select>
+            </label>
+          </div>
+          <div class="question-card">
+            <span>6</span>
+            <label>
+              是否呕吐
+              <select name="vomit">
+                <option value="none">无</option>
+                <option value="once">1 次</option>
+                <option value="many">多次</option>
+              </select>
+            </label>
+          </div>
+          <div class="question-card">
+            <span>7</span>
+            <label>
+              今天是否有额外异常
+              <select name="note">
+                <option value="">没有明显额外异常</option>
+                <option value="今天频繁蹲猫砂盆">频繁蹲猫砂盆</option>
+                <option value="叫声明显异常">叫声明显异常</option>
+                <option value="更换了食物、猫砂或环境">更换了食物、猫砂或环境</option>
+                <option value="不确定，但感觉和平时不一样">不确定，但感觉和平时不一样</option>
+              </select>
+            </label>
+          </div>
+          <div class="questionnaire-actions">
+            <button type="submit">提交并生成今日报告</button>
+            <button id="cancelQuestionnaire" type="button" class="ghost">先不填</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <main class="shell">
+      <section class="hero">
+        <div>
+          <p class="eyebrow">PetSignal Local MVP</p>
+          <h1>宠物异常行为早筛助手</h1>
+          <p class="subtitle">
+            先做猫的健康行为记录：30 秒打卡，识别异常组合，生成今日早筛日报和问诊前报告。
+          </p>
+        </div>
+        <div class="hero-panel">
+          <span class="status-dot"></span>
+          <div>
+            <strong>今日观察</strong>
+            <p>记录一次，报告会自动更新。</p>
+          </div>
+        </div>
+        <img class="hero-pet" src="/pet-hero.svg" alt="猫咪健康观察插画" />
+      </section>
+
+      <section class="grid">
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <p class="section-kicker">Step 1</p>
+              <h2>宠物档案</h2>
+            </div>
+            <button id="refreshPets" class="ghost">刷新</button>
+          </div>
+
+          <form id="petForm" class="form">
+            <label>
+              宠物名
+              <input name="name" placeholder="例如：糯米" required />
+            </label>
+            <div class="row">
+              <label>
+                年龄
+                <input name="age" placeholder="例如：2 岁" />
+              </label>
+              <label>
+                性别
+                <select name="sex">
+                  <option value="公猫">公猫</option>
+                  <option value="母猫">母猫</option>
+                  <option value="未知">未知</option>
+                </select>
+              </label>
+            </div>
+            <div class="row">
+              <label>
+                是否绝育
+                <select name="neutered">
+                  <option value="已绝育">已绝育</option>
+                  <option value="未绝育">未绝育</option>
+                  <option value="未知">未知</option>
+                </select>
+              </label>
+              <label>
+                日常猫砂盆次数
+                <input name="normal_litter_count" type="number" min="0" value="3" />
+              </label>
+            </div>
+            <label>
+              历史问题
+              <textarea name="history" rows="3" placeholder="例如：曾经尿闭 / 肠胃弱 / 无明显病史"></textarea>
+            </label>
+            <button type="submit">保存宠物档案</button>
+          </form>
+
+          <div class="pet-list">
+            <h3>已建档宠物</h3>
+            <div id="petList" class="list-empty">暂无宠物档案</div>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <p class="section-kicker">Step 2</p>
+              <h2>每日 30 秒打卡</h2>
+            </div>
+            <span id="selectedPetBadge" class="badge">未选择宠物</span>
+          </div>
+          <div class="survey-entry">
+            <img src="/pet-hero.svg" alt="" />
+            <p>点下面按钮进入独立问卷页。问卷只有选择题，适合每天快速记录。</p>
+            <button id="openQuestionnaire" type="button">进入今日问卷</button>
+          </div>
+        </article>
+      </section>
+
+      <section class="report-layout">
+        <article class="panel report-card">
+          <div class="panel-head">
+            <div>
+              <p class="section-kicker">Step 3</p>
+              <h2>今日异常早筛日报</h2>
+            </div>
+            <span id="riskBadge" class="risk risk-green">绿色</span>
+          </div>
+          <div id="reportMeta" class="report-meta">等待今日问卷提交</div>
+          <pre id="dailyReport" class="report-text">选择宠物并提交每日打卡后，这里会显示早筛日报。</pre>
+        </article>
+
+        <article class="panel report-card">
+          <div class="panel-head">
+            <div>
+              <p class="section-kicker">Step 4</p>
+              <h2>问诊前报告</h2>
+            </div>
+            <button id="copyDoctorReport" class="ghost">复制</button>
+          </div>
+          <pre id="doctorReport" class="report-text">这里会生成适合复制给宠物医生的结构化摘要。</pre>
+        </article>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <p class="section-kicker">Records</p>
+            <h2>最近记录</h2>
+          </div>
+        </div>
+        <div id="records" class="records">选择宠物后显示最近打卡记录。</div>
+      </section>
+    </main>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

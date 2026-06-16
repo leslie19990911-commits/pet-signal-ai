@@ -1,0 +1,16 @@
+services:
+  pet-signal:
+    build: .
+    container_name: pet-signal-local
+    ports:
+      - "8765:8765"
+    environment:
+      PET_SIGNAL_HOST: "0.0.0.0"
+      PET_SIGNAL_PORT: "8765"
+      PET_SIGNAL_DB_PATH: "/app/data/petsignal.db"
+      PET_SIGNAL_AI_API_KEY: "${PET_SIGNAL_AI_API_KEY:-}"
+      PET_SIGNAL_AI_ENDPOINT: "${PET_SIGNAL_AI_ENDPOINT:-https://api.deepseek.com/chat/completions}"
+      PET_SIGNAL_AI_MODEL: "${PET_SIGNAL_AI_MODEL:-deepseek-chat}"
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
